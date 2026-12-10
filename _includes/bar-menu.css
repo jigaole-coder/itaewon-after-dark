@@ -1,0 +1,52 @@
+.bar-entry {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .85rem 1.2rem;
+  border: 1px solid var(--accent);
+  background: #10140efa;
+  color: var(--accent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 40%, transparent);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.bar-entry:hover, .bar-entry:focus-visible { background: var(--accent); color: #12140e; }
+.bar-menu {
+  width: min(478px, calc(100% - 28px));
+  max-height: calc(100svh - 28px);
+  padding: clamp(14px, 4vw, 24px);
+  border: 1px solid color-mix(in srgb, var(--accent) 58%, #191b15);
+  border-radius: 16px;
+  color: #f7fff1;
+  background: #111510;
+  box-shadow: 0 24px 84px #000c;
+  cursor: auto;
+  touch-action: pan-y;
+}
+.bar-menu::backdrop { background: #070907cc; backdrop-filter: blur(7px); }
+.bar-heading, .bar-checkout { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bar-heading h2 { margin: 0; color: var(--accent); font-size: 1.65rem; }
+.bar-heading p { margin: 5px 0 0; color: #b6c3b1; font-size: .8rem; }
+#bar-close { min-width: 40px; min-height: 40px; padding: 0; font-size: 1.5rem; }
+.bar-items { margin: 16px 0; padding: 0; list-style: none; border-block: 1px solid #ffffff24; }
+.bar-item { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: clamp(8px, 3vw, 16px); align-items: center; padding: 12px 0; }
+.bar-item + .bar-item { border-top: 1px solid #ffffff24; }
+.bar-item strong, .bar-item div > span { display: block; }
+.bar-item div > span { color: #b6c3b1; font-size: .72rem; }
+.bar-item .bar-price { color: var(--accent); font-size: .88rem; white-space: nowrap; }
+.bar-quantity { display: grid; grid-template-columns: 36px 1.3em 36px; align-items: center; text-align: center; }
+.bar-quantity button { min-height: 36px; padding: 0; font-size: 1rem; }
+.bar-quantity button:disabled, #bar-order:disabled { opacity: .5; cursor: default; }
+.bar-checkout strong { color: var(--accent); }
+#bar-order { background: var(--accent); color: #14180f; font-weight: 800; }
+.bar-status { color: var(--accent); margin: 10px 0 0; font-size: .85rem; }
+.bar-status:empty { margin: 0; }
+@media (max-width: 680px) {
+  .club:not(.live) .bar-entry { top: 30%; }
+  .bar-item { font-size: .9rem; }
+}
