@@ -1,13 +1,13 @@
 ---
-layout: null
+layout: none
 ---
 {%- capture original -%}{%- include original-page.html -%}{%- endcapture -%}
 {%- capture bar_markup -%}{%- include bar-menu.html -%}<div class="room-menu">{%- endcapture -%}
 {%- capture bar_styles -%}{%- include bar-menu.css -%}</style>{%- endcapture -%}
 {%- capture bar_script -%}{%- include bar-menu.js -%}{%- endcapture -%}
-{{- original
-  | replace_first: '</style>', bar_styles
-  | replace_first: '<div class="room-menu">', bar_markup
-  | replace_first: 'el.src=objectUrls[el.dataset.localAsset];}', 'el.src=objectUrls[el.dataset.localAsset];if(el instanceof HTMLSourceElement)el.parentElement.load();}'
-  | replace_first: 'startVideo();requestAnimationFrame(paint);', bar_script
--}}
+{%- capture old_loader -%}el.src=objectUrls[el.dataset.localAsset];}{%- endcapture -%}
+{%- capture new_loader -%}el.src=objectUrls[el.dataset.localAsset];if(el instanceof HTMLSourceElement)el.parentElement.load();}{%- endcapture -%}
+{%- assign page_html = original | replace_first: '</style>', bar_styles -%}
+{%- assign page_html = page_html | replace_first: '<div class="room-menu">', bar_markup -%}
+{%- assign page_html = page_html | replace_first: old_loader, new_loader -%}
+{{- page_html | replace_first: 'startVideo();requestAnimationFrame(paint);', bar_script -}}
