@@ -2,12 +2,51 @@
 layout: none
 ---
 {%- capture original -%}{%- include original-page.html -%}{%- endcapture -%}
-{%- capture bar_markup -%}{%- include bar-menu.html -%}<div class="room-menu">{%- endcapture -%}
-{%- capture bar_styles -%}{%- include bar-menu.css -%}</style>{%- endcapture -%}
-{%- capture bar_script -%}{%- include bar-menu.js -%}{%- endcapture -%}
-{%- capture old_loader -%}el.src=objectUrls[el.dataset.localAsset];}{%- endcapture -%}
-{%- capture new_loader -%}el.src=objectUrls[el.dataset.localAsset];if(el instanceof HTMLSourceElement)el.parentElement.load();}{%- endcapture -%}
-{%- assign page_html = original | replace_first: '</style>', bar_styles -%}
-{%- assign page_html = page_html | replace_first: '<div class="room-menu">', bar_markup -%}
-{%- assign page_html = page_html | replace_first: old_loader, new_loader -%}
-{{- page_html | replace_first: 'startVideo();requestAnimationFrame(paint);', bar_script -}}
+{%- assign media_data = original | split: 'const embeddedAssets=' | last | split: ';const objectUrls=' | first -%}
+{%- assign poster_parts = original | split: ' poster="' -%}
+{%- assign floor_poster = poster_parts[1] | split: '"' | first -%}
+{%- assign gold_room_poster = poster_parts[2] | split: '"' | first -%}
+{%- assign utopia_poster = poster_parts[3] | split: '"' | first -%}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="An interactive Itaewon nightclub with music, scene changes, and live lighting."><title>Itaewon After Dark</title><style>{% include club.css %}</style></head>
+<body data-mode="acid"><main>
+<section class="club" id="club" aria-label="Interactive Itaewon nightclub">
+<div class="backdrop" aria-hidden="true"></div>
+<div class="art"><video id="room-0" class="room-frame room-active" poster="{{ floor_poster }}" muted playsinline loop preload="auto"><source data-local-asset="media/floor.mp4" type="video/mp4"></video><video id="room-1" class="room-frame" poster="{{ gold_room_poster }}" muted playsinline loop preload="auto"><source data-local-asset="media/gold-room.mp4" type="video/mp4"></video><video id="room-2" class="room-frame" poster="{{ utopia_poster }}" muted playsinline loop preload="auto"><source data-local-asset="media/utopia.mp4" type="video/mp4"></video><video id="reflection" aria-hidden="true" poster="{{ floor_poster }}" muted playsinline loop preload="none" data-local-asset="media/floor.mp4"></video><div class="grade"></div></div>
+<div class="shade"></div><canvas id="fx" aria-hidden="true"></canvas>
+<header><div class="identity"><span class="sigil" aria-hidden="true">✳</span><span>ITAEWON<br>AFTER DARK</span></div><div class="quick"><button id="sound" aria-pressed="false">Enable Sound</button><button id="full">Fullscreen</button></div></header>
+<div class="intro">
+<p class="kicker"><span></span> SEOUL · ITAEWON</p>
+<h1>AFTER<br><em>DARK</em></h1>
+<p class="sub">Itaewon Monster Club</p>
+<button id="enter" class="enter">Enter the Club <span aria-hidden="true">✦</span></button>
+</div>
+<button id="ticket-open" class="ticket-entry" aria-haspopup="dialog"><span aria-hidden="true">✦</span> Buy Club Tickets</button>
+<dialog id="ticket-menu" class="ticket-menu" aria-labelledby="ticket-title">
+  <div class="ticket-heading">
+    <div><h2 id="ticket-title">Club Tickets</h2><p>Demo booking · No payment</p></div>
+    <button id="ticket-close" type="button" aria-label="Close ticket booking" autofocus>×</button>
+  </div>
+  <div class="ticket-item">
+    <div><strong>General Admission</strong><span>Itaewon After Dark</span></div>
+    <span id="ticket-price" class="ticket-price"></span>
+    <div class="ticket-quantity" role="group" aria-label="Ticket quantity">
+      <button id="ticket-minus" type="button" aria-label="Remove one ticket" disabled>−</button>
+      <span id="ticket-count">0</span>
+      <button id="ticket-plus" type="button" aria-label="Add one ticket">+</button>
+    </div>
+  </div>
+  <div class="ticket-checkout">
+    <div><span>Total</span> <strong id="ticket-total">₩0</strong></div>
+    <button id="ticket-order" type="button" disabled>Confirm Demo Booking</button>
+  </div>
+  <p id="ticket-status" class="ticket-status" role="status"></p>
+</dialog>
+<div class="room-menu"><div class="room-status"><span id="room-name">Neon Entrance</span><span id="room-beat" aria-hidden="true">◆ · · ·</span></div><div class="room-controls" role="group" aria-label="Switch Scene"><button data-room="0" aria-pressed="true">Entrance</button><button data-room="1" aria-pressed="false">Dance Floor</button><button data-room="2" aria-pressed="false">Bar</button><button id="room-auto" aria-pressed="true">Auto Scene On</button></div></div><div class="bottom">
+<div class="modes" role="group" aria-label="Lighting Modes"><button data-mode="acid" aria-pressed="true">Acid Green</button><button data-mode="ultra" aria-pressed="false">Ultraviolet</button><button data-mode="heat" aria-pressed="false">Red Room</button></div>
+<div class="performance" role="group" aria-label="Live Effects"><button id="laser" aria-pressed="false">Laser <kbd>L</kbd></button><button id="mirror" aria-pressed="false">Mirror <kbd>M</kbd></button><button id="drop" aria-pressed="false" aria-label="Hold to charge and release for a bass drop">Bass Drop <kbd>D</kbd></button><button class="hit" id="hit">Hit <kbd>SPACE</kbd></button></div>
+</div>
+<p id="hint" class="hint">Move your pointer to aim the spotlights. Turn on Laser and drag to draw light trails.</p><p class="sr" id="status" role="status"></p>
+<audio id="soundtrack" data-local-asset="media/rooms.mp3" loop preload="auto"></audio></section></main><script>const embeddedAssets={{ media_data }};const objectUrls={};for(const [file,b64] of Object.entries(embeddedAssets)){objectUrls[file]=URL.createObjectURL(new Blob([Uint8Array.from(atob(b64),x=>x.charCodeAt(0))],{type:file.endsWith(".mp3")?"audio/mpeg":"video/mp4"}));}for(const el of document.querySelectorAll("[data-local-asset]")){el.src=objectUrls[el.dataset.localAsset];if(el instanceof HTMLSourceElement)el.parentElement.load();}
+{% include club.js %}</script></body></html>
+
+
